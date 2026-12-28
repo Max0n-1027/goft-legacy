@@ -2,7 +2,7 @@
 
 [日本語](development-ja.md) · [Documentation](README.md)
 
-goft needs Go 1.25 or later and nothing else. It is pure Go, so it can be built for any platform from any platform.
+goft needs Go 1.26 or later and nothing else. It is pure Go, so it can be built for any platform from any platform.
 
 ## Layout
 

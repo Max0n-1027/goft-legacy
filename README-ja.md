@@ -36,7 +36,7 @@ tar xzf goft_${version}_linux_amd64.tar.gz
 sudo install goft_${version}_linux_amd64/goft /usr/local/bin/
 ```
 
-Go 1.25 以降があれば、ソースからもインストールできます。
+Go 1.26 以降があれば、ソースからもインストールできます。
 
 ```bash
 go install github.com/Max0n-1027/goft@latest
