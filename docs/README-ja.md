@@ -11,6 +11,7 @@ goft の概要、インストール方法、最初の転送までは [README](..
 - [SFTP](sftp-ja.md): 鍵、ssh-agent、ホスト鍵、`~/.ssh/config`
 - [サービスとして動かす](service-ja.md): systemd、Windows、ロック、停止
 - [決まった時刻に動かす](schedule-ja.md): cron 式、cron、systemd timer、Windows のタスク スケジューラ
+- [Windows 7](windows7-ja.md): 32 ビット版の Windows 7 向けのビルドと、違うところ
 
 ## 動作を理解する
 
@@ -23,6 +24,7 @@ goft の概要、インストール方法、最初の転送までは [README](..
 ## goft を開発する
 
 - [開発](development-ja.md): ビルド、テスト、リリース、ドキュメントの保守
+- [オリジナルの goft からの変更点](changes-ja.md): v0.6.1 との違いと、確認の状況
 
 [goft.example.yaml](../goft.example.yaml) は注釈付きの設定例、[schema/goft.schema.json](../schema/goft.schema.json) は設定の形式をエディタに伝えるための JSON Schema です。
 

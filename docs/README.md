@@ -11,6 +11,7 @@ Start with the [README](../README.md) for what goft is, how to install it and a 
 - [SFTP](sftp.md): keys, ssh-agent, host keys, `~/.ssh/config`
 - [Running as a service](service.md): systemd, Windows, locks, stopping
 - [Running at set times](schedule.md): cron expressions, cron, systemd timers, the Windows Task Scheduler
+- [Windows 7](windows7.md): building for 32-bit Windows 7, and what differs there
 
 ## Understanding a run
 
@@ -23,6 +24,7 @@ Start with the [README](../README.md) for what goft is, how to install it and a 
 ## Working on goft
 
 - [Development](development.md): building, testing, releasing, keeping these pages true
+- [Changes from the original goft](changes.md): what differs from v0.6.1, and what has been checked
 
 [goft.example.yaml](../goft.example.yaml) is an annotated configuration to copy from, and [schema/goft.schema.json](../schema/goft.schema.json) describes the format to an editor.
 

@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"testing"
 
 	"github.com/Max0n-1027/goft/internal/config"
@@ -62,12 +63,13 @@ func TestMoveFileCopiesWhenRenameCannot(t *testing.T) {
 }
 
 func TestSharingViolationIsWindowsOnly(t *testing.T) {
-	requirePOSIX(t, "on Windows this message is a lock and must be recognised")
-	// The check is by message because no portable errno covers it. On anything
-	// but Windows it must never fire, or a real failure would be retried
-	// pointlessly.
-	if isSharingViolation(errors.New("The process cannot access the file because it is being used by another process.")) {
-		t.Error("a Windows lock message must not be treated as one on this platform")
+	requirePOSIX(t, "on Windows these codes are a lock and must be recognised")
+	// The same numbers are other errors here, EIO and EPIPE on Linux, and one of
+	// those must not be retried as if it were a lock.
+	for _, code := range []syscall.Errno{errorAccessDenied, errorSharingViolation} {
+		if isSharingViolation(&os.PathError{Op: "remove", Path: "a.csv", Err: code}) {
+			t.Errorf("error %d (%v) was taken for a Windows lock", int(code), code)
+		}
 	}
 	if isSharingViolation(nil) {
 		t.Error("nil is not a sharing violation")

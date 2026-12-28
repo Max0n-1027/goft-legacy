@@ -64,7 +64,7 @@ $env:GOFT_EVENTLOG_TEST = 1; go test -count=1 ./cmd -run EventSource -v
 go build .
 ```
 
-`build.sh` は、全環境か指定した環境の実行ファイルを `build/<os>/<arch>/` に作り、バージョンを埋め込みます。`package.sh` は、さらにアーカイブと `SHA256SUMS` を `dist/` に作ります。使い方は、どちらも `--help` で分かります。
+`build.sh` は、全環境か指定した環境の実行ファイルを `build/<os>/<arch>/` に作り、バージョンを埋め込みます。`package.sh` は、さらにアーカイブと `SHA256SUMS` を `dist/` に作ります。使い方は、どちらも `--help` で分かります。Windows 7 には専用の Go が必要で、[`build-win7.sh`](windows7-ja.md) がそれを用意してビルドします。
 
 ```bash
 VERSION=v1.0.0 ./package.sh linux/amd64 windows/amd64

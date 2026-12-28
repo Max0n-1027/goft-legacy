@@ -9,8 +9,6 @@ import (
 	"sync"
 	"syscall"
 
-	"golang.org/x/term"
-
 	"github.com/Max0n-1027/goft/internal/config"
 	"github.com/Max0n-1027/goft/internal/console"
 	"github.com/Max0n-1027/goft/internal/engine"
@@ -133,7 +131,7 @@ func (s *session) start(job *config.Job, single, dryRun bool) (*running, error) 
 			Writer:    s.outputs.Stdout(),
 			Printer:   tr,
 			Level:     level,
-			Color:     term.IsTerminal(int(os.Stdout.Fd())),
+			Color:     colorTerminal(os.Stdout),
 			Job:       job.Name,
 			Direction: job.Direction,
 			Local:     job.Local.Path,

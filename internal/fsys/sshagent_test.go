@@ -378,17 +378,12 @@ func TestNoAgentWhereOneUsuallyIsSaysNothing(t *testing.T) {
 // answers, as an agent that has hung does.
 func silentAgent(t *testing.T) string {
 	t.Helper()
-	sock := filepath.Join(sftptest.ShortTempDir(t), "s")
-	ln, err := net.Listen("unix", sock)
-	if err != nil {
-		t.Fatal(err)
-	}
+	ln, addr := sftptest.ListenAgent(t)
 	var (
 		mu    sync.Mutex
 		conns []net.Conn
 	)
 	t.Cleanup(func() {
-		ln.Close()
 		mu.Lock()
 		defer mu.Unlock()
 		for _, c := range conns {
@@ -406,7 +401,7 @@ func silentAgent(t *testing.T) string {
 			mu.Unlock()
 		}
 	}()
-	return sock
+	return addr
 }
 
 func TestAnAgentThatStopsAnsweringIsGivenUpOn(t *testing.T) {

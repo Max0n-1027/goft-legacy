@@ -117,7 +117,11 @@ func TestAMissingPipeIsReportedAsMissing(t *testing.T) {
 
 func TestAUnixSocketIsStillUsedOnWindows(t *testing.T) {
 	priv, _ := newKey(t)
-	keys, err := listAgentKeys(sftptest.StartAgent(t, priv), time.Now().Add(5*time.Second))
+	addr := sftptest.StartAgent(t, priv)
+	if isPipe(addr) {
+		t.Skip("this Windows has no Unix sockets")
+	}
+	keys, err := listAgentKeys(addr, time.Now().Add(5*time.Second))
 	if err != nil || len(keys) != 1 {
 		t.Errorf("listAgentKeys() = %d keys, %v; want the one key", len(keys), err)
 	}

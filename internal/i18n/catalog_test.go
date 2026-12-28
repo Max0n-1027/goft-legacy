@@ -32,7 +32,7 @@ func keysInModule(t *testing.T) map[string]string {
 		}
 		if d.IsDir() {
 			switch d.Name() {
-			case ".git", "build", "dist", "docs", "vendor":
+			case ".git", ".toolchain", "build", "dist", "docs", "vendor":
 				return filepath.SkipDir
 			}
 			return nil

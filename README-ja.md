@@ -36,6 +36,8 @@ tar xzf goft_${version}_linux_amd64.tar.gz
 sudo install goft_${version}_linux_amd64/goft /usr/local/bin/
 ```
 
+32 ビット版の Windows 7 については [Windows 7](docs/windows7-ja.md) を参照してください。オリジナルの v0.6.1 からの変更点は、[オリジナルの goft からの変更点](docs/changes-ja.md)にまとめています。
+
 Go 1.26 以降があれば、ソースからもインストールできます。
 
 ```bash

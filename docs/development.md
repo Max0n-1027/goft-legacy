@@ -64,7 +64,7 @@ $env:GOFT_EVENTLOG_TEST = 1; go test -count=1 ./cmd -run EventSource -v
 go build .
 ```
 
-`build.sh` builds for every platform, or for those named, into `build/<os>/<arch>/`, and stamps the version. `package.sh` does the same and packs the archives and `SHA256SUMS` into `dist/`. Both explain themselves with `--help`.
+`build.sh` builds for every platform, or for those named, into `build/<os>/<arch>/`, and stamps the version. `package.sh` does the same and packs the archives and `SHA256SUMS` into `dist/`. Both explain themselves with `--help`. Windows 7 needs a Go of its own, which [`build-win7.sh`](windows7.md) takes care of.
 
 ```bash
 VERSION=v1.0.0 ./package.sh linux/amd64 windows/amd64

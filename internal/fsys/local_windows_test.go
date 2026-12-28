@@ -116,8 +116,8 @@ func TestOrdinaryNamesAreStillWritten(t *testing.T) {
 }
 
 // A file another process holds open with no sharing, which is how Windows
-// applications keep a file they are still writing. The message is the only
-// thing identifying it, so this is what keeps that string honest.
+// applications keep a file they are still writing. It has to be recognised
+// whatever language Windows words the error in.
 func TestSharingViolationIsRecognisedHere(t *testing.T) {
 	dir := t.TempDir()
 	p := filepath.Join(dir, "locked.csv")

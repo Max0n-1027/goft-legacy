@@ -34,20 +34,12 @@ func DefaultDir() (string, error) {
 // openFile opens or creates a lock file. A reparse point at its name — a
 // symbolic link or a junction — is opened as itself rather than followed, so
 // that checkFile can refuse it.
+//
+// The os package opens it, and not CreateFile, because a lock's name can be
+// long enough to take its path past 260 characters. Windows 7 opens such a path
+// only in the extended-length form, which the os package puts it in.
 func openFile(path string) (*os.File, error) {
-	name, err := windows.UTF16PtrFromString(path)
-	if err != nil {
-		return nil, err
-	}
-	h, err := windows.CreateFile(name,
-		windows.GENERIC_READ|windows.GENERIC_WRITE,
-		windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE,
-		nil, windows.OPEN_ALWAYS,
-		windows.FILE_ATTRIBUTE_NORMAL|windows.FILE_FLAG_OPEN_REPARSE_POINT, 0)
-	if err != nil {
-		return nil, &os.PathError{Op: "open", Path: path, Err: err}
-	}
-	return os.NewFile(uintptr(h), path), nil
+	return os.OpenFile(path, os.O_RDWR|os.O_CREATE|windows.FILE_FLAG_OPEN_REPARSE_POINT, 0o600)
 }
 
 // checkFile refuses a lock file that is not an ordinary file with one name.

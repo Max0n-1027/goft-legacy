@@ -36,6 +36,8 @@ tar xzf goft_${version}_linux_amd64.tar.gz
 sudo install goft_${version}_linux_amd64/goft /usr/local/bin/
 ```
 
+For 32-bit Windows 7, see [Windows 7](docs/windows7.md). What this version changes from the original v0.6.1 is in [Changes from the original goft](docs/changes.md).
+
 With Go 1.26 or later you can install from source instead:
 
 ```bash

@@ -8,7 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
-	"strings"
+	"syscall"
 	"time"
 )
 
@@ -219,16 +219,23 @@ func withLockRetry(op func() error) error {
 	return err
 }
 
+// The Windows error codes of a file that something else holds. They are written
+// out because the syscall package names them on Windows only.
+const (
+	errorAccessDenied     = syscall.Errno(5)
+	errorSharingViolation = syscall.Errno(32)
+)
+
 // isSharingViolation reports whether err looks like a transient Windows lock.
-// The check is by message so that no OS specific build tags are needed.
+//
+// The check is by code and not by message, whose language depends on what
+// Windows has installed: Go asks for English, and takes what there is. The same
+// numbers mean something else on other systems, hence the check of the OS.
 func isSharingViolation(err error) bool {
-	if err == nil || runtime.GOOS != "windows" {
+	if runtime.GOOS != "windows" {
 		return false
 	}
-	msg := strings.ToLower(err.Error())
-	return strings.Contains(msg, "being used by another process") ||
-		strings.Contains(msg, "sharing violation") ||
-		strings.Contains(msg, "access is denied")
+	return errors.Is(err, errorSharingViolation) || errors.Is(err, errorAccessDenied)
 }
 
 var _ FS = (*Local)(nil)
