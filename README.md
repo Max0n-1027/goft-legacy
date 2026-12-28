@@ -37,6 +37,8 @@ To verify the download, compare the output of this with `SHA256SUMS` on the same
 certutil -hashfile goft_vX.Y.Z_windows_386.zip SHA256
 ```
 
+Windows 7 prints the hash with a space between the bytes, which `SHA256SUMS` does not have.
+
 [Windows 7](docs/windows7.md) describes what differs there and how to build goft yourself.
 
 ## Quick start

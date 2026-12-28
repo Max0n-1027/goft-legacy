@@ -129,6 +129,8 @@ jobs:
             echo "certutil -hashfile goft_${VERSION}_windows_386.zip SHA256"
             echo '```'
             echo
+            echo "Windows 7 prints the hash with a space between the bytes, which \`SHA256SUMS\` does not have."
+            echo
             echo "[Changes from the original goft]($pages/changes.md) says what differs and what has been checked ([日本語]($pages/changes-ja.md))."
           } > notes.md
           gh release create "$VERSION" --verify-tag --title "goft $VERSION" \

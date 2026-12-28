@@ -37,6 +37,8 @@ goft invoice-upload  /data/out/invoice -> sftp://invoice-sftp/upload/invoice  �
 certutil -hashfile goft_vX.Y.Z_windows_386.zip SHA256
 ```
 
+Windows 7 では、ハッシュが 2 桁ごとに空白で区切って表示されます。`SHA256SUMS` には空白がないので、空白を除いて比べてください。
+
 Windows 7 での違いと、自分でビルドする方法は [Windows 7](docs/windows7-ja.md) にあります。
 
 ## 使ってみる
