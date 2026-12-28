@@ -6,6 +6,8 @@ goft also builds for 32-bit Windows 7 (x86). The same binary runs on the 64-bit 
 
 The ordinary Windows binaries do not start on Windows 7, which Go stopped supporting with 1.21. The one described here is built with [go-legacy-win7](https://github.com/thongtech/go-legacy-win7), a fork of Go that keeps the support.
 
+The [releases page](https://github.com/Max0n-1027/goft-legacy/releases) has it ready to use.
+
 ## Building
 
 On Linux (amd64):

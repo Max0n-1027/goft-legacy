@@ -21,7 +21,10 @@
 
 - **`build-win7.sh`。** Windows 7 に対応した Go のフォークをダウンロードし、SHA-256 を確かめて `build/windows/386/goft.exe` をビルドします。`--tests` を付けると、Windows 7 で実行するためのテスト一式も作ります。
 - **テスト。** テスト用の ssh-agent は、Unix ソケットがない Windows では名前付きパイプで待ち受けます。これで、ssh-agent のテストを Windows 7 でも実行できます。色を付けるかどうかの判定にも、テストを加えました。
+- **リリース。** このリポジトリでリリースするのは、Windows 7 用だけです。オリジナルは、Linux・macOS・Windows の amd64 と arm64 向けをリリースしています。
 - **ドキュメント。** [Windows 7](windows7-ja.md) とこのページです。
+
+オリジナルの変更を取り込みやすいように、モジュール名は `github.com/Max0n-1027/goft` のままです。そのため、`go install` ではオリジナルが入ります。このバージョンは `build-win7.sh` でビルドしてください。
 
 ## 確認の状況
 

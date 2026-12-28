@@ -64,16 +64,18 @@ $env:GOFT_EVENTLOG_TEST = 1; go test -count=1 ./cmd -run EventSource -v
 go build .
 ```
 
-`build.sh` は、全環境か指定した環境の実行ファイルを `build/<os>/<arch>/` に作り、バージョンを埋め込みます。`package.sh` は、さらにアーカイブと `SHA256SUMS` を `dist/` に作ります。使い方は、どちらも `--help` で分かります。Windows 7 には専用の Go が必要で、[`build-win7.sh`](windows7-ja.md) がそれを用意してビルドします。
+`build.sh` は、全環境か指定した環境の実行ファイルを `build/<os>/<arch>/` に作り、バージョンを埋め込みます。Windows 7 には専用の Go が必要で、[`build-win7.sh`](windows7-ja.md) がそれを用意してビルドします。`package.sh` は `build-win7.sh` を実行し、できたもののアーカイブと `SHA256SUMS` を `dist/` に作ります。使い方は、どれも `--help` で分かります。
 
 ```bash
-VERSION=v1.0.0 ./package.sh linux/amd64 windows/amd64
+VERSION=v1.0.0 ./package.sh
 ```
 
-GitHub では、`.github/workflows/release.yml` が gofmt・go vet・テストを実行し、通れば `package.sh` が作ったものを公開します。
+GitHub では、`.github/workflows/release.yml` が gofmt・go vet・テストを実行し、`package.sh` が作ったものが Windows で起動することを確かめてから公開します。公開するのは Windows 7 用だけです。ほかの環境用の実行ファイルは、[オリジナルの goft](https://github.com/Max0n-1027/goft) がリリースしています。
 
 - `v*` のタグはリリースになります。
 - `main` への push は、毎回 `main-<日付>-<コミット>` というプレリリースになります。残すのは新しい5つだけです。
+
+`git push --tags` などで、オリジナルの goft のタグをこのリポジトリに送らないでください。タグのリリースには、そのコミットに入っているワークフローが使われるため、ほかの環境用の実行ファイルが公開されてしまいます。
 
 ## 設定やメッセージを変えるとき
 

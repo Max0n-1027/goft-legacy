@@ -1,19 +1,16 @@
 #!/usr/bin/env bash
 #
-# Package goft for a release.
+# Package goft for a release: the Windows 7 build, and no other.
 #
-#   ./package.sh                            # every default platform
-#   ./package.sh linux/amd64                # just one
-#   ./package.sh linux/amd64 windows/amd64  # a few
+#   ./package.sh
 #
-# Each platform becomes one archive under dist/, with a SHA256SUMS covering all
-# of them:
+# The build is made by build-win7.sh and becomes an archive under dist/, with a
+# SHA256SUMS beside it:
 #
-#   dist/goft_v0.1.0_linux_amd64.tar.gz
-#   dist/goft_v0.1.0_windows_amd64.zip
+#   dist/goft_v0.1.0_windows_386.zip
 #   dist/SHA256SUMS
 #
-# An archive holds the binary, both READMEs, the pages under docs/ that they
+# The archive holds the binary, both READMEs, the pages under docs/ that they
 # link to, the licence, the annotated example configuration and the JSON
 # Schema of the configuration, so an unpacked release is usable without the
 # repository. The schema keeps its place, schema/goft.schema.json, so that the
@@ -27,6 +24,7 @@
 #                      emptied first, so that a stale binary from an earlier
 #                      build cannot end up in a release
 #   DIST_DIR           where the archives go (default: dist)
+#   GOROOT_WIN7        as for build-win7.sh
 #   SOURCE_DATE_EPOCH  timestamp for the archive contents, so that building the
 #                      same commit twice produces the same bytes (default: the
 #                      commit's own date)
@@ -46,12 +44,14 @@ usage() {
 
 case "${1:-}" in
 -h | --help) usage ;;
+'') ;;
+*) usage 2 >&2 ;;
 esac
 
 cd "$(dirname "$0")"
 
 # The version and the timestamp are resolved here rather than left to build.sh,
-# because the archive names and the file dates have to agree with what was
+# because the archive name and the file dates have to agree with what was
 # stamped into the binaries.
 if [ -z "${VERSION:-}" ]; then
     VERSION=$(git describe --tags --match 'v*' --always --dirty 2>/dev/null || echo dev)
@@ -64,7 +64,7 @@ export VERSION SOURCE_DATE_EPOCH
 rm -rf "$DIST_DIR" "$OUT_DIR"
 mkdir -p "$DIST_DIR"
 
-./build.sh "$@"
+./build-win7.sh
 
 # The platforms are taken from what was built rather than listed again here, so
 # the two scripts cannot drift apart.

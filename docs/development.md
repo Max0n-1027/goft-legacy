@@ -64,16 +64,18 @@ $env:GOFT_EVENTLOG_TEST = 1; go test -count=1 ./cmd -run EventSource -v
 go build .
 ```
 
-`build.sh` builds for every platform, or for those named, into `build/<os>/<arch>/`, and stamps the version. `package.sh` does the same and packs the archives and `SHA256SUMS` into `dist/`. Both explain themselves with `--help`. Windows 7 needs a Go of its own, which [`build-win7.sh`](windows7.md) takes care of.
+`build.sh` builds for every platform, or for those named, into `build/<os>/<arch>/`, and stamps the version. Windows 7 needs a Go of its own, which [`build-win7.sh`](windows7.md) takes care of. `package.sh` runs that and packs the result and `SHA256SUMS` into `dist/`. Each explains itself with `--help`.
 
 ```bash
-VERSION=v1.0.0 ./package.sh linux/amd64 windows/amd64
+VERSION=v1.0.0 ./package.sh
 ```
 
-On GitHub, `.github/workflows/release.yml` runs gofmt, go vet and the tests, and then publishes what `package.sh` builds:
+On GitHub, `.github/workflows/release.yml` runs gofmt, go vet and the tests, checks on Windows that what `package.sh` built starts, and then publishes it. That is the Windows 7 build only; the binaries for other systems are released by the [original goft](https://github.com/Max0n-1027/goft).
 
 - a `v*` tag becomes a release;
 - each push to `main` becomes a prerelease called `main-<date>-<commit>`. The five most recent are kept.
+
+Do not push the tags of the original goft here, as `git push --tags` would. A tag is released by the workflow of its own commit, and theirs builds the binaries for the other systems.
 
 ## Changing the configuration or the messages
 

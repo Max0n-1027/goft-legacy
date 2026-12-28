@@ -4,6 +4,8 @@
 
 goft moves files between a local directory and an FTP, FTPS, SFTP or SMB server, or a second directory on the same machine, and verifies every file it moves. One process runs all the jobs in a YAML configuration, either as a service that keeps watching or once from the command line, and records what became of each file as JSON Lines.
 
+**This is goft for Windows 7.** For any other system, take the [original goft](https://github.com/Max0n-1027/goft), from which this one is made. [Changes from the original goft](docs/changes.md) lists the differences.
+
 ```console
 $ goft -c goft.yaml --run-once invoice-upload
 goft invoice-upload  /data/out/invoice -> sftp://invoice-sftp/upload/invoice  (4 files, 3.4 MiB)
@@ -27,22 +29,15 @@ A job can also [keep a copy in step](docs/sync.md) with its source, as `rsync --
 
 ## Install
 
-Download the archive for your platform from the [releases page](https://github.com/Max0n-1027/goft/releases), unpack it and put the binary on your `PATH`. It is a single static binary for Linux, macOS and Windows, on amd64 and arm64.
+Download `goft_<version>_windows_386.zip` from the [releases page](https://github.com/Max0n-1027/goft-legacy/releases), unpack it and put `goft.exe` on your `PATH`. It is a single file with nothing to install beside it. It is built for 32-bit Windows 7 and runs on the 64-bit one too.
 
-```bash
-version=vX.Y.Z    # the release you downloaded
-sha256sum -c SHA256SUMS --ignore-missing
-tar xzf goft_${version}_linux_amd64.tar.gz
-sudo install goft_${version}_linux_amd64/goft /usr/local/bin/
+To verify the download, compare the output of this with `SHA256SUMS` on the same page:
+
+```bat
+certutil -hashfile goft_vX.Y.Z_windows_386.zip SHA256
 ```
 
-For 32-bit Windows 7, see [Windows 7](docs/windows7.md). What this version changes from the original v0.6.1 is in [Changes from the original goft](docs/changes.md).
-
-With Go 1.26 or later you can install from source instead:
-
-```bash
-go install github.com/Max0n-1027/goft@latest
-```
+[Windows 7](docs/windows7.md) describes what differs there and how to build goft yourself.
 
 ## Quick start
 
@@ -129,6 +124,8 @@ On Windows, the Credential Manager can supply the user name and password for any
 | [SFTP](docs/sftp.md) | Keys, ssh-agent, host keys, `~/.ssh/config` |
 | [The log](docs/logging.md) | Records, fields, levels, rotation, queries |
 | [Troubleshooting](docs/troubleshooting.md) | Symptoms, causes and remedies |
+| [Windows 7](docs/windows7.md) | What differs there, and building goft for it |
+| [Changes from the original goft](docs/changes.md) | What differs from v0.6.1, and what has been checked |
 | [Development](docs/development.md) | Building, testing, releasing |
 
 `go doc github.com/Max0n-1027/goft` shows a summary of the command, and `go doc ./internal/...` in a checkout documents each package.

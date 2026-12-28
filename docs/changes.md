@@ -21,7 +21,10 @@ All but the first and third rows apply to the other systems too, where they conc
 
 - **`build-win7.sh`** downloads a fork of Go that supports Windows 7, checks its SHA-256 and builds `build/windows/386/goft.exe`. With `--tests` it also packs the tests to run on Windows 7.
 - **Tests.** The ssh-agent used in the tests listens on a named pipe where Windows has no Unix sockets, so those tests run on Windows 7 as well. The choice of colours has tests of its own.
+- **Releases.** Only the Windows 7 build is released here, where the original releases Linux, macOS and Windows on amd64 and arm64.
 - **Documentation.** [Windows 7](windows7.md) and this page.
+
+The module is still called `github.com/Max0n-1027/goft`, so that changes can be brought over from the original. `go install` therefore installs the original; this version is built with `build-win7.sh`.
 
 ## What has been checked
 

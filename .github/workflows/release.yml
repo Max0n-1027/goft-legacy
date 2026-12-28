@@ -1,7 +1,8 @@
-# Builds goft and publishes the binaries.
+# Builds goft for Windows 7 and publishes it. Nothing else is released here: the
+# binaries for other systems come from the original goft.
 #
 # A push to main publishes a prerelease of that commit; a v* tag creates the
-# release for that version. Both publish the same archives, built by the same
+# release for that version. Both publish the same archive, built by the same
 # scripts a person would run locally.
 name: release
 
@@ -31,102 +32,133 @@ jobs:
       - name: gofmt
         run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
       - run: go vet ./...
+      - name: go vet for what is released
+        run: GOOS=windows GOARCH=386 go vet ./...
       # -race is what catches the mistakes that only appear with workers > 1,
       # which is how anything but a toy job is configured.
       - run: go test -race ./...
 
-  publish:
+  package:
     needs: test
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       # The commit alone is enough: the version is set below rather than taken
       # from git describe, and the scripts only ask git for this commit's hash
-      # and date.
+      # and date. No Go is set up either, since build-win7.sh brings its own.
       - uses: actions/checkout@v7
-      - uses: actions/setup-go@v7
-        with:
-          go-version-file: go.mod
 
       # The version is decided here rather than left to git describe. A v* tag
       # always lands on a commit of main that the push to main has already
-      # tagged main-<date>-<commit>, and describe picked that one: v0.2.0 went
-      # out stamped and named as a build of main.
+      # tagged main-<date>-<commit>, and describe picked that one: v0.2.0 of the
+      # original went out stamped and named as a build of main.
       - name: Decide the version
+        id: version
         run: |
           if [ "$GITHUB_REF_TYPE" = tag ]; then
             version="$GITHUB_REF_NAME"
           else
             version="main-$(date -u +%Y%m%d)-$(git rev-parse --short HEAD)"
           fi
-          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Build and package
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: ./package.sh
 
-      # Cheap proof that what is about to be published is not a broken binary,
-      # and that it says the version it is published as: the tests ran against
-      # the source, not against this build.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  # Cheap proof that what is about to be published is not a broken binary, and
+  # that it says the version it is published as: the tests ran against the
+  # source, not against this build. GitHub has no Windows 7, so that it starts
+  # there has to be checked by hand.
+  check:
+    needs: package
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
       - name: Check the binary runs and names its version
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.package.outputs.version }}
         run: |
-          ./build/linux/amd64/goft version | tee version.txt
-          grep -q "^goft ${VERSION} " version.txt
+          Expand-Archive (Get-Item dist/*.zip).FullName .
+          $said = & (Get-Item goft_*/goft.exe).FullName version
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          "$said"
+          if (-not "$said".StartsWith("goft $env:VERSION ")) { exit 1 }
+
+  publish:
+    needs: [package, check]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERSION: ${{ needs.package.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
+      - name: Check the archive arrived whole
+        run: cd dist && sha256sum -c SHA256SUMS
 
       - name: Publish the release for this tag
         if: startsWith(github.ref, 'refs/tags/v')
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
         run: |
+          pages="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$VERSION/docs"
           {
-            echo "Download the archive for your platform, unpack it and put \`goft\` on your PATH."
+            echo "goft for Windows 7. For any other system, take the [original goft](https://github.com/Max0n-1027/goft)."
             echo
-            echo '```bash'
-            echo "tar xzf goft_${TAG}_linux_amd64.tar.gz"
-            echo "sudo install goft_${TAG}_linux_amd64/goft /usr/local/bin/"
-            echo "goft version"
+            echo "Download \`goft_${VERSION}_windows_386.zip\`, unpack it and put \`goft.exe\` on your PATH. It is a single file with nothing to install beside it."
+            echo
+            echo "To verify what you downloaded, compare the output of this with \`SHA256SUMS\`:"
+            echo
+            echo '```bat'
+            echo "certutil -hashfile goft_${VERSION}_windows_386.zip SHA256"
             echo '```'
             echo
-            echo "Verify what you downloaded with \`sha256sum -c SHA256SUMS --ignore-missing\`."
-            echo
-            echo "Everything is built with CGO_ENABLED=0, so there is nothing to install alongside it."
+            echo "[Changes from the original goft]($pages/changes.md) says what differs and what has been checked ([日本語]($pages/changes-ja.md))."
           } > notes.md
-          gh release create "$TAG" --title "goft $TAG" \
+          gh release create "$VERSION" --verify-tag --title "goft $VERSION" \
             --notes "$(cat notes.md)" --generate-notes dist/*
 
-      # Every build gets its own tag rather than one being moved along. This
-      # repository publishes immutable releases, where the tag of a published
-      # release can never be used again — not even after the release is deleted
-      # — so the rolling tag this once used could be created exactly once.
+      # Every build gets its own tag rather than one being moved along, so that
+      # a tag always means the same build, and so that this goes on working if
+      # the repository is set to publish immutable releases, whose tags can
+      # never be used again.
       - name: Publish this build of main
         if: github.ref == 'refs/heads/main'
         env:
-          GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.sha }}
         run: |
-          short=$(git rev-parse --short "$SHA")
-          tag="$VERSION"
           {
-            echo "A build of \`main\`, published on every push. It is not a release:"
+            echo "A build of \`main\` for Windows 7, published on every push. It is not a release:"
             echo "nothing here is supported, and the next commit supersedes it."
             echo "For something stable, take a versioned release instead."
             echo
             echo "Built from ${SHA} on $(date -u +%Y-%m-%dT%H:%M:%SZ)."
-            echo
-            echo "Verify what you downloaded with \`sha256sum -c SHA256SUMS --ignore-missing\`."
           } > notes.md
-          gh release create "$tag" --prerelease --latest=false \
-            --target "$SHA" --title "main ${short}" \
+          gh release create "$VERSION" --prerelease --latest=false \
+            --target "$SHA" --title "main ${VERSION##*-}" \
             --notes "$(cat notes.md)" dist/*
 
       # One release per push would otherwise pile up unread. The tags stay
-      # behind, since an immutable release's tag cannot be removed, but the
-      # releases page keeps to the handful anyone might want.
+      # behind, but the releases page keeps to the handful anyone might want.
       - name: Retire the older builds of main
         if: github.ref == 'refs/heads/main'
         env:
-          GH_TOKEN: ${{ github.token }}
           KEEP: "5"
         run: |
           gh release list --limit 100 --json tagName,createdAt,isPrerelease \

@@ -6,6 +6,8 @@ goft は 32 ビット版の Windows 7（x86）向けにもビルドできます�
 
 通常の Windows 用の実行ファイルは、Windows 7 では起動しません。Go が 1.21 で Windows 7 への対応をやめたためです。ここで説明する実行ファイルは、対応を続けている Go のフォーク [go-legacy-win7](https://github.com/thongtech/go-legacy-win7) でビルドします。
 
+ビルド済みのものが[リリースページ](https://github.com/Max0n-1027/goft-legacy/releases)にあります。
+
 ## ビルド
 
 Linux（amd64）で実行します。

@@ -4,6 +4,8 @@
 
 goft は、ローカルのディレクトリと FTP・FTPS・SFTP・SMB サーバー（または同じマシンの別のディレクトリ）との間でファイルを転送し、転送したすべてのファイルを検証します。YAML の設定に書いたジョブを1つのプロセスですべて動かします。監視を続けるサービスとしても、コマンドラインから1回だけでも実行でき、ファイルごとの結果を JSON Lines で記録します。
 
+**これは Windows 7 用の goft です。** ほかの環境では、元になった[オリジナルの goft](https://github.com/Max0n-1027/goft) を使ってください。違いは[オリジナルの goft からの変更点](docs/changes-ja.md)にまとめています。
+
 ```console
 $ goft -c goft.yaml --run-once invoice-upload
 goft invoice-upload  /data/out/invoice -> sftp://invoice-sftp/upload/invoice  （4 件、3.4 MiB）
@@ -27,22 +29,15 @@ goft invoice-upload  /data/out/invoice -> sftp://invoice-sftp/upload/invoice  �
 
 ## インストール
 
-[リリースページ](https://github.com/Max0n-1027/goft/releases)から環境に合うアーカイブをダウンロードして展開し、実行ファイルを `PATH` の通った場所に置きます。依存するもののない単一の実行ファイルで、Linux・macOS・Windows の amd64 と arm64 に対応しています。
+[リリースページ](https://github.com/Max0n-1027/goft-legacy/releases)から `goft_<バージョン>_windows_386.zip` をダウンロードして展開し、`goft.exe` を `PATH` の通った場所に置きます。依存するもののない単一の実行ファイルです。32 ビット版の Windows 7 向けにビルドしたもので、64 ビット版でも動きます。
 
-```bash
-version=vX.Y.Z    # ダウンロードしたリリース
-sha256sum -c SHA256SUMS --ignore-missing
-tar xzf goft_${version}_linux_amd64.tar.gz
-sudo install goft_${version}_linux_amd64/goft /usr/local/bin/
+ダウンロードしたファイルを確かめるには、次の出力を、同じページにある `SHA256SUMS` と比べます。
+
+```bat
+certutil -hashfile goft_vX.Y.Z_windows_386.zip SHA256
 ```
 
-32 ビット版の Windows 7 については [Windows 7](docs/windows7-ja.md) を参照してください。オリジナルの v0.6.1 からの変更点は、[オリジナルの goft からの変更点](docs/changes-ja.md)にまとめています。
-
-Go 1.26 以降があれば、ソースからもインストールできます。
-
-```bash
-go install github.com/Max0n-1027/goft@latest
-```
+Windows 7 での違いと、自分でビルドする方法は [Windows 7](docs/windows7-ja.md) にあります。
 
 ## 使ってみる
 
@@ -129,6 +124,8 @@ Windows では、どのサーバーのユーザー名とパスワードも資格
 | [SFTP](docs/sftp-ja.md) | 鍵、ssh-agent、ホスト鍵、`~/.ssh/config` |
 | [ログ](docs/logging-ja.md) | レコード、項目、レベル、ローテーション、検索 |
 | [困ったときは](docs/troubleshooting-ja.md) | 症状ごとの原因と対処 |
+| [Windows 7](docs/windows7-ja.md) | 違うところと、Windows 7 向けのビルド |
+| [オリジナルの goft からの変更点](docs/changes-ja.md) | v0.6.1 との違いと、確認の状況 |
 | [開発](docs/development-ja.md) | ビルド、テスト、リリース |
 
 コマンドの概要は `go doc github.com/Max0n-1027/goft` でも読めます。各パッケージの説明は、リポジトリで `go doc ./internal/...` のように指定して表示します。
